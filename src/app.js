@@ -116,4 +116,11 @@ function createApp({ publicUrl } = {}) {
   return app;
 }
 
-module.exports = { createApp };
+// Vercel's Express auto-detector treats `src/app.js` as the function entrypoint
+// and requires the module to export a callable Express app. Export a default app
+// instance, while still exposing `createApp` for the local server / tests.
+const defaultApp = createApp();
+defaultApp.createApp = createApp;
+
+module.exports = defaultApp;
+module.exports.createApp = createApp;
