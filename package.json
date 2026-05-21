@@ -1,0 +1,21 @@
+{
+  "name": "stremio-aitranslate",
+  "version": "0.1.0",
+  "description": "Stremio addon: fetches English subtitles and translates them on demand to Albanian/Shqip with Gemini 3 Flash.",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@google/genai": "^2.5.0",
+    "axios": "^1.16.1",
+    "cors": "^2.8.6",
+    "express": "^4.21.2",
+    "xmlrpc": "^1.3.2"
+  }
+}
