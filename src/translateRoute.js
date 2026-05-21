@@ -32,7 +32,7 @@ async function httpGetSubtitle(url, redirectsLeft = 4) {
     timeout: 15_000,
     maxRedirects: 0,
     validateStatus: (status) => status >= 200 && status < 400,
-    headers: { "User-Agent": "stremio-aitranslate/0.1" },
+    headers: { "User-Agent": "sublingua/0.1" },
   });
 
   if (response.status >= 300 && response.status < 400) {

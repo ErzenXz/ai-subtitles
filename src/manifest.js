@@ -8,11 +8,11 @@ const {
 const TARGET_LANG_OPTIONS = LANGUAGES.map((l) => l.iso2);
 
 const manifest = {
-  id: "community.aitranslate",
+  id: "community.sublingua",
   version: "0.1.0",
-  name: "AI Shqip Subtitles",
+  name: "SubLingua",
   description:
-    "Fetches English subtitles and translates them on demand to Albanian/Shqip with Google Gemini.",
+    "AI subtitles, on demand, in any language. Fetches subtitles from multiple sources and translates them with Google Gemini.",
   resources: ["subtitles"],
   types: ["movie", "series"],
   catalogs: [],
@@ -52,6 +52,12 @@ const manifest = {
         "gemini-2.5-pro",
       ],
       default: DEFAULT_GEMINI_MODEL,
+      required: false,
+    },
+    {
+      key: "wyzieApiKey",
+      type: "text",
+      title: "Wyzie API key (optional, free at store.wyzie.io/redeem)",
       required: false,
     },
     {

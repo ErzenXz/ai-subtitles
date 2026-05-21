@@ -40,6 +40,9 @@ function safeConfig(config) {
         ? config.preferredSourceLang
         : DEFAULT_SOURCE_LANG,
     model: typeof config.model === "string" ? config.model : DEFAULT_GEMINI_MODEL,
+    wyzieApiKey: typeof config.wyzieApiKey === "string" ? config.wyzieApiKey : "",
+    osUsername: typeof config.osUsername === "string" ? config.osUsername : "",
+    osPassword: typeof config.osPassword === "string" ? config.osPassword : "",
   };
 }
 
@@ -52,7 +55,7 @@ function renderConfigurePage({ config = {} } = {}) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AI Shqip Subtitles - Stremio Addon</title>
+  <title>SubLingua - AI Subtitles for Stremio</title>
   <style>
     :root { color-scheme: dark; --bg:#0c0c10; --panel:#16161c; --border:#262631;
             --text:#e6e6ea; --muted:#8a8a96; --accent:#6e7bff; --danger:#ff7878; --ok:#8ee6aa; }
@@ -96,8 +99,8 @@ function renderConfigurePage({ config = {} } = {}) {
 </head>
 <body>
   <div class="wrap">
-    <h1>AI Shqip Subtitles</h1>
-    <p class="lead">Finds English subtitles and translates them on demand to Albanian/Shqip with your own Gemini API key.</p>
+    <h1>SubLingua</h1>
+    <p class="lead">AI subtitles, on demand, in any language. Brings your own Gemini key, picks any target language.</p>
 
     <div class="card">
       <label for="key">Google Gemini API key
@@ -124,6 +127,33 @@ function renderConfigurePage({ config = {} } = {}) {
       <select id="model">${modelOptions(initial.model)}</select>
       <div id="modelStatus" class="status">Enter your Gemini key to load models available to your account.</div>
 
+      <details class="sources">
+        <summary>Subtitle sources (optional, but recommended for real subtitles)</summary>
+        <p class="hint" style="margin-top:10px">
+          Without at least one of these the addon may only return placeholder subtitles
+          (e.g. OpenSubtitles' anonymous &quot;Become VIP Member&quot; line). Use either
+          a free Wyzie key, OpenSubtitles credentials, or both.
+        </p>
+
+        <label for="wyzie">Wyzie API key
+          <span class="hint">- claim a free key at <a href="https://store.wyzie.io/redeem" target="_blank" rel="noreferrer">store.wyzie.io/redeem</a></span>
+        </label>
+        <input id="wyzie" type="password" placeholder="(optional, falls back to deployer's WYZIE_KEY env var)" autocomplete="off" value="${escapeHtml(initial.wyzieApiKey)}" />
+
+        <div class="row">
+          <div>
+            <label for="osUser">OpenSubtitles username
+              <span class="hint">- free at <a href="https://www.opensubtitles.org/newuser" target="_blank" rel="noreferrer">opensubtitles.org</a></span>
+            </label>
+            <input id="osUser" type="text" autocomplete="off" value="${escapeHtml(initial.osUsername)}" />
+          </div>
+          <div>
+            <label for="osPass">OpenSubtitles password</label>
+            <input id="osPass" type="password" autocomplete="new-password" value="${escapeHtml(initial.osPassword)}" />
+          </div>
+        </div>
+      </details>
+
       <div class="actions">
         <button id="install" class="primary">Install in Stremio</button>
         <button id="copy">Copy install URL</button>
@@ -149,6 +179,9 @@ function renderConfigurePage({ config = {} } = {}) {
       copy: document.getElementById('copy'),
       reloadModels: document.getElementById('reloadModels'),
       urlOut: document.getElementById('urlOut'),
+      wyzie: document.getElementById('wyzie'),
+      osUser: document.getElementById('osUser'),
+      osPass: document.getElementById('osPass'),
     };
 
     function setStatus(text, type) {
@@ -182,6 +215,12 @@ function renderConfigurePage({ config = {} } = {}) {
         preferredSourceLang: els.source.value,
         model: els.model.value,
       };
+      const wyzie = els.wyzie.value.trim();
+      const osUser = els.osUser.value.trim();
+      const osPass = els.osPass.value;
+      if (wyzie) cfg.wyzieApiKey = wyzie;
+      if (osUser) cfg.osUsername = osUser;
+      if (osPass) cfg.osPassword = osPass;
       const encoded = encodeURIComponent(JSON.stringify(cfg));
       const proto = location.protocol === 'https:' ? 'https' : 'http';
       return proto + '://' + location.host + '/' + encoded + '/manifest.json';
@@ -238,7 +277,7 @@ function renderConfigurePage({ config = {} } = {}) {
     }
 
     ['input','change'].forEach(ev => {
-      [els.key, els.target, els.source, els.model].forEach(el => el.addEventListener(ev, refresh));
+      [els.key, els.target, els.source, els.model, els.wyzie, els.osUser, els.osPass].forEach(el => el.addEventListener(ev, refresh));
     });
     els.key.addEventListener('input', scheduleModelLoad);
     els.reloadModels.addEventListener('click', loadModels);

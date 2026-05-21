@@ -1,7 +1,7 @@
 {
-  "name": "stremio-aitranslate",
+  "name": "sublingua",
   "version": "0.1.0",
-  "description": "Stremio addon: fetches English subtitles and translates them on demand to Albanian/Shqip with Gemini 3 Flash.",
+  "description": "SubLingua — Stremio addon that fetches subtitles and translates them on demand into any language with Google Gemini.",
   "type": "commonjs",
   "main": "src/server.js",
   "scripts": {

@@ -8,10 +8,11 @@ async function fetchAllSubtitles({
   episode,
   osUsername,
   osPassword,
+  wyzieApiKey,
 }) {
   // Run sources in parallel; each is wrapped with its own try/catch.
   const [wyzie, os] = await Promise.all([
-    fetchWyzie({ imdbId, season, episode }),
+    fetchWyzie({ imdbId, season, episode, apiKey: wyzieApiKey }),
     fetchOpenSubtitles({
       imdbId,
       season,

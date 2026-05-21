@@ -136,6 +136,7 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
     episode,
     osUsername: cfg.osUsername,
     osPassword: cfg.osPassword,
+    wyzieApiKey: cfg.wyzieApiKey,
   });
 
   // Encode user config (Gemini key + model + optional OS creds) into the
