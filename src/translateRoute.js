@@ -139,6 +139,16 @@ async function runTranslationJob({
       statusCode: 422,
     });
   }
+  // OpenSubtitles serves a rate-limit ad instead of the subtitle when the
+  // anonymous quota is exhausted. Don't translate the ad.
+  if (cues.length <= 3 && /opensubtitles\.org\s+vip|osdb\.link\/vip/i.test(srtText)) {
+    throw Object.assign(
+      new Error(
+        "OpenSubtitles returned a rate-limit placeholder instead of the subtitle. Add your OpenSubtitles username/password in the addon settings (free account) and reinstall.",
+      ),
+      { statusCode: 422 },
+    );
+  }
 
   const translated = await translateCues({
     cues,

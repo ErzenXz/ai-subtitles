@@ -90,7 +90,9 @@ function buildTranslatedEntries({
     return {
       id: `aitr:${target.iso2}:${src.id}`,
       url: `${publicUrl}/translate.srt?${params.toString()}`,
-      lang: target.iso2,
+      // Stremio only displays a language name for valid ISO 639-2 (3-letter)
+      // codes; anything else is shown as raw text and users can't find it.
+      lang: target.code,
       // Visible label in Stremio. Marker makes it obvious to the user.
       // Stremio shows `lang` as the language label, so we encode origin in the URL/id.
       // Some clients also display `name` if set.
@@ -109,14 +111,14 @@ function nativeEntry(s, { publicUrl, configToken }) {
     return {
       id: s.id,
       url: `${publicUrl}/sub.srt?${params.toString()}`,
-      lang: s.lang,
+      lang: s.langCode3 || s.lang,
       name: `${s.langName} [opensubtitles]`,
     };
   }
   return {
     id: s.id,
     url: s.url,
-    lang: s.lang,
+    lang: s.langCode3 || s.lang,
     name: `${s.langName} [${s.source}]`,
   };
 }

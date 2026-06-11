@@ -76,6 +76,8 @@ async function translateCues({
   const batches = chunk(cues, BATCH_SIZE);
   const translated = new Array(cues.length);
   let done = 0;
+  let failedBatches = 0;
+  let firstError = null;
 
   // Run batches with limited concurrency to respect rate limits
   const CONCURRENCY = 4;
@@ -116,6 +118,8 @@ async function translateCues({
           "[translator] batch failed, keeping originals:",
           lastErr?.message,
         );
+        failedBatches++;
+        firstError = firstError || lastErr;
         for (let k = 0; k < lines.length; k++) {
           translated[offset + k] = lines[k];
         }
@@ -128,6 +132,14 @@ async function translateCues({
   await Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, batches.length) }, worker),
   );
+
+  // If nothing translated, surface the error instead of silently returning the
+  // source text as if it were a translation (bad API key, quota, wrong model).
+  if (failedBatches === batches.length) {
+    throw new Error(
+      `translation failed for all batches: ${firstError?.message || "unknown error"}`,
+    );
+  }
 
   return cues.map((c, i) => ({ ...c, text: translated[i] || c.text }));
 }
