@@ -65,6 +65,9 @@ You can use either, or both for redundancy.
 | `DEFAULT_TARGET_LANG`      | Default output language ISO-639-1. Defaults to `sq` (Albanian).                                       |
 | `DEFAULT_SOURCE_LANG`      | Preferred source subtitle language. Defaults to `en` (English).                                       |
 | `OPENSUBTITLES_USER_AGENT` | Use your own registered OS XML-RPC UA in production. Default `osmc-osmc` is fine for testing.         |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Persistent shared translation cache. Auto-provisioned by the Vercel "Upstash for Redis" integration (the `KV_REST_API_URL` / `KV_REST_API_TOKEN` names it may use are also supported). Without it, caching is per-instance memory + Vercel edge only. |
+| `CACHE_TTL_SECONDS`        | How long translations live in Redis. Default 14 days.                                                 |
+| `PREFETCH_NEXT_EPISODE`    | Set to `0` to disable background pre-translation of the next episode while watching a series.         |
 
 > **Do not** ship a shared Gemini key. Each user enters their own; it's
 > base64-encoded into their personal install URL and never logged.

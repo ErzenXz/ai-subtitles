@@ -49,6 +49,7 @@ function buildTranslatedEntries({
   preferredSourceLang,
   publicUrl,
   configToken,
+  seriesId,
 }) {
   if (!targetLang) return [];
   const target = resolveLang(targetLang);
@@ -87,6 +88,8 @@ function buildTranslatedEntries({
     });
     if (src.encoding) params.set("enc", src.encoding);
     if (configToken) params.set("c", configToken);
+    // Series id lets /translate.srt prefetch the next episode in background.
+    if (seriesId) params.set("sid", seriesId);
     return {
       id: `aitr:${target.iso2}:${src.id}`,
       url: `${publicUrl}/translate.srt?${params.toString()}`,
@@ -148,6 +151,7 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
     cfg.geminiApiKey ||
     cfg.osUsername ||
     cfg.osPassword ||
+    cfg.wyzieApiKey ||
     cfg.model
   ) {
     const payload = {
@@ -155,6 +159,7 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
       m: cfg.model || undefined,
       ou: cfg.osUsername || undefined,
       op: cfg.osPassword || undefined,
+      ow: cfg.wyzieApiKey || undefined,
     };
     configToken = Buffer.from(JSON.stringify(payload)).toString("base64url");
   }
@@ -166,6 +171,10 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
     preferredSourceLang,
     publicUrl,
     configToken,
+    seriesId:
+      type === "series" && season != null && episode != null
+        ? `${imdbId}:${season}:${episode}`
+        : null,
   });
 
   // Show translated entries first so they're easy to find.
@@ -177,4 +186,4 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
   };
 }
 
-module.exports = { handleSubtitles };
+module.exports = { handleSubtitles, pickSourceForTranslation };

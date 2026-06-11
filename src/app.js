@@ -29,7 +29,12 @@ function decodeConfig(configParam) {
 
 function applyAddonCacheHeaders(res, payload) {
   if (!payload.cacheMaxAge) return;
-  const parts = [`max-age=${payload.cacheMaxAge}`];
+  // s-maxage opts the response into Vercel's edge cache (max-age alone is
+  // client-only there).
+  const parts = [
+    `max-age=${payload.cacheMaxAge}`,
+    `s-maxage=${payload.cacheMaxAge}`,
+  ];
   if (payload.staleRevalidate) {
     parts.push(`stale-while-revalidate=${payload.staleRevalidate}`);
   }
