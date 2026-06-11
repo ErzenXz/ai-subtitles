@@ -52,6 +52,8 @@ function formatModel(model) {
     description: model.description || "",
     inputTokenLimit: model.inputTokenLimit,
     outputTokenLimit: model.outputTokenLimit,
+    thinking: model.thinking === true || undefined,
+    family: /^gemini-(\d+(?:\.\d+)?)/.exec(id)?.[1] || null,
   };
 }
 
