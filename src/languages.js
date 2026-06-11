@@ -55,7 +55,33 @@ const LANGUAGES = [
   { code: "geo", iso2: "ka", name: "Georgian" },
   { code: "arm", iso2: "hy", name: "Armenian" },
   { code: "aze", iso2: "az", name: "Azerbaijani" },
+  // OpenSubtitles' special code for Brazilian Portuguese; Stremio displays it.
+  { code: "pob", iso2: "pb", name: "Portuguese (BR)" },
 ];
+
+// ISO 639-2/T (and legacy OpenSubtitles) spellings -> our canonical iso2.
+// Sources are inconsistent: the official Stremio OS addon uses T-codes
+// (ron, ell, fra...), the XML-RPC API uses B-codes (rum, gre, fre...).
+const CODE_ALIASES = {
+  sqi: "sq",
+  ell: "el",
+  ron: "ro",
+  fra: "fr",
+  deu: "de",
+  nld: "nl",
+  ces: "cs",
+  slk: "sk",
+  zho: "zh",
+  fas: "fa",
+  msa: "ms",
+  isl: "is",
+  kat: "ka",
+  hye: "hy",
+  mkd: "mk",
+  eus: "eu",
+  scc: "sr", // legacy OpenSubtitles Serbian
+  scr: "hr", // legacy OpenSubtitles Croatian
+};
 
 const byIso2 = new Map(LANGUAGES.map((l) => [l.iso2, l]));
 const byCode = new Map(LANGUAGES.map((l) => [l.code, l]));
@@ -70,7 +96,7 @@ function resolveLang(input) {
     byIso2.get(v) ||
     byCode.get(v) ||
     byName.get(v) ||
-    // best-effort: 3-letter -> map by code, else null
+    (CODE_ALIASES[v] ? byIso2.get(CODE_ALIASES[v]) : null) ||
     null
   );
 }

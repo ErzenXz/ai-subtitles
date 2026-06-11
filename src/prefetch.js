@@ -61,6 +61,7 @@ async function prefetchNextEpisode({
   ];
   for (const [s, e] of candidates) {
     const subs = await fetchAllSubtitles({
+      type: "series",
       imdbId,
       season: s,
       episode: e,

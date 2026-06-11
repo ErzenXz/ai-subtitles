@@ -1,8 +1,10 @@
 // Aggregates all subtitle sources, dedupes by (lang, source) preferring better score.
 const { fetchWyzie } = require("./wyzie");
 const { fetchOpenSubtitles } = require("./opensubtitles");
+const { fetchStremioOs } = require("./stremioOs");
 
 async function fetchAllSubtitles({
+  type,
   imdbId,
   season,
   episode,
@@ -11,7 +13,7 @@ async function fetchAllSubtitles({
   wyzieApiKey,
 }) {
   // Run sources in parallel; each is wrapped with its own try/catch.
-  const [wyzie, os] = await Promise.all([
+  const [wyzie, os, sos] = await Promise.all([
     fetchWyzie({ imdbId, season, episode, apiKey: wyzieApiKey }),
     fetchOpenSubtitles({
       imdbId,
@@ -20,6 +22,7 @@ async function fetchAllSubtitles({
       username: osUsername,
       password: osPassword,
     }),
+    fetchStremioOs({ type, imdbId, season, episode }),
   ]);
 
   // Combine: prefer Wyzie first (already aggregated, plain URLs), then add
@@ -36,6 +39,7 @@ async function fetchAllSubtitles({
 
   wyzie.forEach(push);
   os.forEach(push);
+  sos.forEach(push);
 
   // sort: known langs (en/es/...) first by name; OS rating breaks ties
   all.sort((a, b) => {

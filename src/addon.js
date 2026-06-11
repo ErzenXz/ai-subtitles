@@ -136,6 +136,7 @@ async function handleSubtitles({ type, id, config, publicUrl }) {
   const preferredSourceLang = cfg.preferredSourceLang || DEFAULT_SOURCE_LANG;
 
   const subs = await fetchAllSubtitles({
+    type,
     imdbId,
     season,
     episode,
